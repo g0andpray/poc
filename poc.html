@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><pre id="log"></pre>
+<script>
+const TARGET = "https://ase-cdn.autodesk.com/adp/ad-csi-panel-web/r1/index.html";
+const log = (...a)=>{document.getElementById('log').textContent += a.join(' ')+"\n";};
+let w=null;
+function openTarget(){ w=window.open(TARGET,"adp"); log("opened"); }
+function send(method, params=[]){
+  if(!w) return log("open first");
+  const msg={jsonrpc:"2.0", id:crypto.randomUUID(), method, params};
+  w.postMessage(msg,"*"); log("sent", method);
+}
+window.addEventListener("message", e=>{
+  let d=e.data; try{ d=JSON.stringify(d).replace(/("(?:access_?token|token)"\s*:\s*")([^"]{0,8})[^"]*(")/gi,'$1$2…REDACTED$3'); }catch{}
+  log("recv origin=",e.origin,"source==w?",e.source===w,"data=",d);
+});
+</script>
+<button onclick="openTarget()">1 open</button>
+<button onclick="send('WebContainer.getTheme')">2 getTheme</button>
+<button onclick="send('WebContainer.getLocale')">3 getLocale</button>
