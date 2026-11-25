@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>poc</title><pre id="log"></pre>
+<script>
+const L=document.getElementById('log');
+const log=(...a)=>L.textContent+=a.join(' ')+"\n";
+window.addEventListener("message",e=>{
+  let s; try{s=JSON.stringify(e.data);}catch{s=String(e.data);}
+  s=s.replace(/("(?:access_?token|token)"\s*:\s*")([^"]{0,8})[^"]*(")/gi,'$1$2…REDACTED$3');
+  log("GOT origin=",e.origin,"src==parent?",e.source===parent,"data=",s.slice(0,400));
+});
+parent.postMessage({hello:"content-iframe-ready",href:location.href},"*");
+log("loaded ",location.href);
+</script>
